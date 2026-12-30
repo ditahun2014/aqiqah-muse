@@ -1,0 +1,86 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site, baseUrl, waLink } from '../data/site';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: `Tentang ${site.nama}`,
+    url: `${baseUrl}/tentang/`,
+    about: { '@id': `${baseUrl}/#usaha` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${baseUrl}/` },
+      { '@type': 'ListItem', position: 2, name: 'Tentang kami', item: `${baseUrl}/tentang/` },
+    ],
+  },
+];
+---
+
+<Layout
+  judul={`Tentang ${site.nama} — Layanan Aqiqah ${site.kota}`}
+  deskripsi={`Cara kerja ${site.nama}: hewan aqiqah sesuai syariat, penyembelihan terdokumentasi, dapur sendiri, dan harga paket tertulis untuk keluarga di ${site.kota}.`}
+  path="/tentang/"
+  jsonLd={jsonLd}
+>
+  <section class="halaman">
+    <div class="wrap prose">
+      <p class="remah"><a href="/">Beranda</a> / Tentang kami</p>
+      <h1>Tentang {site.nama}</h1>
+      <p class="lead">
+        {site.nama} adalah layanan aqiqah siap saji untuk keluarga di {site.kota}
+        ({site.area.join(', ')}). Kami mengurus hewan, penyembelihan, masakan, sampai
+        pengantaran nasi box — supaya orang tua bisa fokus ke acara dan tamunya.
+      </p>
+
+      <h2>Cara kami bekerja</h2>
+      <p>
+        Setiap pesanan dimulai dari konsultasi: tanggal acara, jumlah tamu, dan pilihan
+        paket. Hewan yang dipakai sehat, cukup umur, dan tidak cacat, lalu disembelih atas
+        nama anak Anda. Dokumentasi foto dan video penyembelihan kami kirim ke WhatsApp
+        Anda di hari yang sama, bukan kami simpan sendiri.
+      </p>
+      <p>
+        Masakan dikerjakan di dapur produksi kami sendiri di hari pengantaran, dikemas
+        dalam nasi box, dan diberi kartu ucapan nama anak. Jadwal antar disepakati di awal
+        dan dikonfirmasi ulang sehari sebelum acara.
+      </p>
+
+      <h2>Kenapa harga kami tulis di depan</h2>
+      <p>
+        Banyak penyedia aqiqah menyembunyikan harga dan meminta Anda chat dulu. Kami
+        memilih sebaliknya: <a href="/#paket">harga ketiga paket tertulis apa adanya</a>,
+        lengkap dengan jumlah box, isi box, dan radius gratis antar. Kalau kebutuhan Anda
+        di luar paket, hitungan custom-nya kami tuliskan sebelum Anda memutuskan.
+      </p>
+      <p>
+        Alasan harga antar penyedia bisa berbeda jauh kami jelaskan terbuka di artikel
+        <a href="/blog/harga-aqiqah-apa-saja-yang-membentuknya/">harga aqiqah, apa saja yang membentuknya</a>.
+      </p>
+
+      <h2>Yang bisa Anda periksa sendiri</h2>
+      <ul>
+        <li>Foto dan video hewan sebelum disembelih, atau datang melihat langsung.</li>
+        <li>Dokumentasi penyembelihan atas nama anak Anda.</li>
+        <li>Rincian tertulis isi paket dan biaya antar sebelum membayar.</li>
+        <li>Syarat hewan yang kami pegang, diringkas di <a href="/blog/syarat-hewan-aqiqah/">panduan syarat hewan aqiqah</a>.</li>
+      </ul>
+
+      <p>
+        Mau bertanya dulu sebelum pesan? <a href={waLink(`Halo ${site.nama}, saya mau bertanya soal layanan aqiqahnya.`)} rel="noopener">Chat WhatsApp kami</a>
+        atau lihat halaman <a href="/kontak/">kontak</a>. Jam layanan {site.jamLayanan.toLowerCase()}.
+      </p>
+    </div>
+  </section>
+
+  <style>
+    .halaman{padding:56px 0 80px}
+    .remah{color:var(--muted);font-size:.94rem;margin-bottom:18px}
+    .halaman h1{font-size:clamp(1.9rem,4vw,2.6rem);margin-bottom:18px}
+    .lead{font-size:1.13rem;color:var(--muted)}
+  </style>
+</Layout>

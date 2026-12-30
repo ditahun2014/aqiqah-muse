@@ -1,0 +1,88 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { site, baseUrl, waLink } from '../../data/site';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const artikel = await getCollection('blog');
+  return artikel.map((a) => ({ params: { slug: a.id }, props: { a } }));
+}
+
+const { a } = Astro.props;
+const { Content } = await render(a);
+const tanggalIso = a.data.tanggal.toISOString().slice(0, 10);
+const tanggalTampil = a.data.tanggal.toLocaleDateString('id-ID', {
+  day: 'numeric', month: 'long', year: 'numeric',
+});
+const lainnya = (await getCollection('blog'))
+  .filter((x) => x.id !== a.id)
+  .sort((x, y) => y.data.tanggal.valueOf() - x.data.tanggal.valueOf());
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: a.data.judul,
+    description: a.data.ringkasan,
+    datePublished: tanggalIso,
+    dateModified: tanggalIso,
+    inLanguage: 'id-ID',
+    mainEntityOfPage: `${baseUrl}/blog/${a.id}/`,
+    image: `${baseUrl}/og.svg`,
+    author: { '@type': 'Organization', name: site.nama, url: `${baseUrl}/` },
+    publisher: { '@id': `${baseUrl}/#usaha` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${baseUrl}/` },
+      { '@type': 'ListItem', position: 2, name: 'Panduan aqiqah', item: `${baseUrl}/blog/` },
+      { '@type': 'ListItem', position: 3, name: a.data.judul, item: `${baseUrl}/blog/${a.id}/` },
+    ],
+  },
+];
+---
+
+<Layout
+  judul={`${a.data.judul} | ${site.nama}`}
+  deskripsi={a.data.ringkasan}
+  path={`/blog/${a.id}/`}
+  jsonLd={jsonLd}
+>
+  <article class="halaman">
+    <div class="wrap prose">
+      <p class="remah"><a href="/">Beranda</a> / <a href="/blog/">Panduan aqiqah</a> / {a.data.kategori}</p>
+      <h1>{a.data.judul}</h1>
+      <p class="meta">{a.data.kategori} · <time datetime={tanggalIso}>{tanggalTampil}</time> · {site.nama}</p>
+      <Content />
+
+      <aside class="kotak-cta">
+        <h2>Butuh aqiqah siap saji di {site.kota}?</h2>
+        <p>Harga paket kami tertulis apa adanya, mulai dari jumlah box sampai radius gratis antarnya.</p>
+        <p>
+          <a class="btn btn-utama" href="/#paket">Lihat paket &amp; harga</a>
+          <a class="btn btn-garis" href={waLink(`Halo ${site.nama}, saya baru baca panduan "${a.data.judul}" dan mau bertanya.`)} rel="noopener">Tanya lewat WhatsApp</a>
+        </p>
+      </aside>
+
+      <h2>Panduan lainnya</h2>
+      <ul>
+        {lainnya.map((x) => (
+          <li><a href={`/blog/${x.id}/`}>{x.data.judul}</a> — {x.data.ringkasan}</li>
+        ))}
+      </ul>
+    </div>
+  </article>
+
+  <style>
+    .halaman{padding:56px 0 80px}
+    .remah{color:var(--muted);font-size:.94rem;margin-bottom:18px}
+    .halaman h1{font-size:clamp(1.85rem,4vw,2.5rem);margin-bottom:12px}
+    .meta{color:var(--muted);font-size:.95rem;margin-bottom:30px}
+    .kotak-cta{background:var(--sage);border:1.5px solid var(--line);border-radius:var(--radius);
+      padding:26px;margin:40px 0 8px}
+    .kotak-cta h2{margin-top:0;font-size:1.3rem}
+    .kotak-cta .btn{margin:6px 10px 0 0}
+  </style>
+</Layout>

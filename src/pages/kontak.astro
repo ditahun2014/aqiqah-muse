@@ -1,0 +1,83 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site, baseUrl, waLink } from '../data/site';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: `Kontak ${site.nama}`,
+    url: `${baseUrl}/kontak/`,
+    about: { '@id': `${baseUrl}/#usaha` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${baseUrl}/` },
+      { '@type': 'ListItem', position: 2, name: 'Kontak', item: `${baseUrl}/kontak/` },
+    ],
+  },
+];
+---
+
+<Layout
+  judul={`Kontak ${site.nama} — Pesan Aqiqah ${site.kota} via WhatsApp`}
+  deskripsi={`Hubungi ${site.nama} untuk konsultasi dan pemesanan aqiqah di ${site.kota}. WhatsApp ${site.teleponTampil}, ${site.jamLayanan.toLowerCase()}. Bertanya dulu tidak wajib pesan.`}
+  path="/kontak/"
+  jsonLd={jsonLd}
+>
+  <section class="halaman">
+    <div class="wrap">
+      <p class="remah"><a href="/">Beranda</a> / Kontak</p>
+      <h1>Hubungi {site.nama}</h1>
+      <p class="lead">
+        Cara tercepat lewat WhatsApp. Ceritakan tanggal acara dan perkiraan jumlah tamu,
+        kami balas dengan rekomendasi paket dan hitungan lengkapnya. Bertanya dulu tidak
+        wajib pesan.
+      </p>
+
+      <div class="kontak-grid">
+        <article class="kartu">
+          <h2>WhatsApp</h2>
+          <p class="kartu-besar">{site.teleponTampil}</p>
+          <p>{site.jamLayanan}. Di luar jam itu pesan tetap kami terima dan balas di jam layanan berikutnya.</p>
+          <a class="btn btn-utama" href={waLink(`Halo ${site.nama}, saya mau konsultasi paket aqiqah.`)} rel="noopener">Mulai chat WhatsApp</a>
+        </article>
+
+        <article class="kartu">
+          <h2>Email &amp; alamat</h2>
+          <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+          <p>{site.alamat}</p>
+          <p>Area antar: {site.area.join(', ')}. Gratis ongkir sesuai radius tiap <a href="/#paket">paket</a>; di luar radius, biaya antar kami sampaikan di awal.</p>
+        </article>
+
+        <article class="kartu">
+          <h2>Sebelum chat, siapkan ini</h2>
+          <ul>
+            <li>Tanggal acara (atau perkiraannya).</li>
+            <li>Perkiraan jumlah tamu penerima box.</li>
+            <li>Anak laki-laki (dua ekor) atau perempuan (satu ekor).</li>
+            <li>Alamat pengantaran.</li>
+          </ul>
+          <p>Belum tahu jumlah box-nya? Baca <a href="/blog/menghitung-jumlah-nasi-box/">panduan menghitung nasi box</a>, atau biar kami yang hitungkan.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .halaman{padding:56px 0 80px}
+    .remah{color:var(--muted);font-size:.94rem;margin-bottom:18px}
+    .halaman h1{font-size:clamp(1.9rem,4vw,2.6rem);margin-bottom:16px}
+    .lead{font-size:1.13rem;color:var(--muted);max-width:62ch;margin-bottom:40px}
+    .kontak-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+    .kartu{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:26px}
+    .kartu h2{font-size:1.2rem;margin-bottom:12px}
+    .kartu p{color:var(--muted);margin-bottom:14px}
+    .kartu-besar{font-size:1.45rem;font-weight:750;color:var(--ink)!important}
+    .kartu ul{margin:0 0 14px;padding-left:20px;color:var(--muted)}
+    .kartu li{margin-bottom:6px}
+    @media (max-width:900px){.kontak-grid{grid-template-columns:1fr;max-width:540px}}
+  </style>
+</Layout>

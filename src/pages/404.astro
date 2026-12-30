@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site, waLink } from '../data/site';
+---
+
+<Layout
+  judul={`Halaman tidak ditemukan | ${site.nama}`}
+  deskripsi={`Halaman yang Anda cari tidak ada. Kembali ke beranda ${site.nama} untuk melihat paket dan harga aqiqah di ${site.kota}.`}
+  path="/404/"
+  noindex={true}
+>
+  <section class="halaman">
+    <div class="wrap prose">
+      <h1>Halaman ini tidak ditemukan</h1>
+      <p class="lead">Mungkin tautannya salah ketik, atau halamannya sudah kami pindahkan.</p>
+      <p>
+        <a class="btn btn-utama" href="/">Kembali ke beranda</a>
+        <a class="btn btn-garis" href="/#paket">Lihat paket &amp; harga</a>
+      </p>
+      <p>Atau langsung <a href={waLink(`Halo ${site.nama}, saya mau tanya paket aqiqah.`)} rel="noopener">tanya lewat WhatsApp</a>.</p>
+    </div>
+  </section>
+
+  <style>
+    .halaman{padding:72px 0 96px}
+    .halaman h1{font-size:clamp(1.9rem,4vw,2.6rem);margin-bottom:16px}
+    .lead{font-size:1.13rem;color:var(--muted);margin-bottom:28px}
+    .halaman .btn{margin:0 10px 12px 0}
+  </style>
+</Layout>

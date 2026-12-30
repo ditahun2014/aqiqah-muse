@@ -1,0 +1,332 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site, baseUrl, waLink, paket, menu, langkah, keunggulan, faq } from '../data/site';
+import { getCollection } from 'astro:content';
+
+const artikel = (await getCollection('blog'))
+  .sort((a, b) => b.data.tanggal.valueOf() - a.data.tanggal.valueOf())
+  .slice(0, 3);
+const hargaMulai = paket[0].harga;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    '@id': `${baseUrl}/#usaha`,
+    name: site.nama,
+    url: `${baseUrl}/`,
+    image: `${baseUrl}/og.svg`,
+    telephone: `+${site.whatsapp}`,
+    email: site.email,
+    priceRange: `${paket[0].harga}–${paket[paket.length - 1].harga}`,
+    address: { '@type': 'PostalAddress', streetAddress: site.alamat, addressCountry: 'ID' },
+    areaServed: site.area.map((nama) => ({ '@type': 'City', name: nama })),
+    openingHours: 'Mo-Su 07:00-21:00',
+    description: `Layanan aqiqah siap saji di ${site.kota} dengan harga paket tertulis, nasi box berlabel nama anak, dan dokumentasi penyembelihan.`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `Paket aqiqah ${site.nama}`,
+    itemListElement: paket.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'Product',
+        name: `${p.nama} aqiqah ${p.box} nasi box`,
+        description: p.isi.join('. '),
+        brand: { '@type': 'Brand', name: site.nama },
+        offers: {
+          '@type': 'Offer',
+          url: `${baseUrl}/#paket`,
+          priceCurrency: 'IDR',
+          price: p.hargaAngka,
+          availability: 'https://schema.org/InStock',
+        },
+      },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.tanya,
+      acceptedAnswer: { '@type': 'Answer', text: f.jawab },
+    })),
+  },
+];
+---
+
+<Layout
+  judul={`Jasa Aqiqah ${site.kota} Siap Saji, Harga Mulai ${hargaMulai} | ${site.nama}`}
+  deskripsi={`Jasa aqiqah ${site.kota} siap saji: hewan sesuai syariat, harga paket tertulis mulai ${hargaMulai} per ekor, nasi box berlabel nama anak, dokumentasi penyembelihan, antar ${site.area.join(', ')}.`}
+  path="/"
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="hero-kota">Layanan aqiqah siap saji · {site.kota}</p>
+        <h1>Aqiqah anak Anda, kami urus dari kandang sampai nasi box tiba.</h1>
+        <p class="hero-lead">
+          Hewan sehat dan cukup umur disembelih atas nama anak Anda, dimasak di dapur kami,
+          lalu diantar hangat dalam nasi box berlabel namanya. Harga paket kami tulis apa
+          adanya di halaman ini — mulai <strong>{hargaMulai} per ekor</strong>, tanpa biaya
+          yang muncul belakangan.
+        </p>
+        <div class="hero-aksi">
+          <a class="btn btn-utama" href="#paket">Lihat paket &amp; harga</a>
+          <a class="btn btn-garis" href={waLink(`Halo ${site.nama}, saya mau tanya paket aqiqah untuk acara saya.`)} rel="noopener">Tanya lewat WhatsApp</a>
+        </div>
+        <ul class="hero-cek">
+          <li>Dokumentasi foto &amp; video penyembelihan</li>
+          <li>Boleh lihat hewan dulu, langsung atau via video</li>
+          <li>Antar {site.area.join(', ')}</li>
+        </ul>
+      </div>
+
+      <div class="label-box" aria-hidden="true">
+        <div class="label-atas">
+          <span>{site.nama}</span>
+          <span class="label-stempel">Sesuai syariat</span>
+        </div>
+        <p class="label-untuk">Tasyakuran aqiqah</p>
+        <p class="label-nama">Nama anak Anda</p>
+        <p class="label-isi">Nasi kebuli · sate kambing · gulai · acar · kerupuk · buah · puding · air mineral</p>
+        <div class="label-bawah">
+          <span>Paket Berkah — 80 box</span>
+          <span class="label-harga">{paket[1].harga}</span>
+        </div>
+        <p class="label-ket">Kartu ucapan seperti ini menempel di setiap box yang Anda bagikan.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian" id="keunggulan">
+    <div class="wrap">
+      <h2>Kenapa orang tua menitipkan aqiqahnya ke kami</h2>
+      <p class="bagian-lead">Aqiqah itu ibadah sekaligus acara keluarga. Dua-duanya kami jaga: syarat hewannya benar, dan urusan dapurnya tidak merepotkan Anda.</p>
+      <div class="unggul-grid">
+        {keunggulan.map((k) => (
+          <article class="unggul">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#a84308" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>
+            <div>
+              <h3>{k.judul}</h3>
+              <p>{k.ket}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian bagian-sage" id="paket">
+    <div class="wrap">
+      <h2>Paket aqiqah &amp; harganya, tertulis semua</h2>
+      <p class="bagian-lead">
+        Harga di bawah per satu ekor hewan, sudah termasuk masak, nasi box, kartu ucapan,
+        dan gratis antar sesuai radius. Untuk anak laki-laki dua ekor, tinggal dikalikan —
+        atau <a href={waLink(`Halo ${site.nama}, tolong hitungkan paket aqiqah dua ekor untuk saya.`)} rel="noopener">minta kami hitungkan</a>.
+        Bingung memilih jumlah box? Baca <a href="/blog/menghitung-jumlah-nasi-box/">panduan menghitung nasi box</a>.
+      </p>
+      <div class="paket-grid">
+        {paket.map((p) => (
+          <article class:list={['paket', { 'paket-unggulan': p.unggulan }]}>
+            {p.unggulan && <p class="paket-tag">Paling seimbang</p>}
+            <h3>{p.nama}</h3>
+            <p class="paket-ringkas">{p.ringkas}</p>
+            <p class="paket-harga">{p.harga}<span> / ekor · {p.box} box</span></p>
+            <ul>
+              {p.isi.map((item) => <li>{item}</li>)}
+            </ul>
+            <a class:list={['btn', p.unggulan ? 'btn-utama' : 'btn-garis']} href={waLink(`Halo ${site.nama}, saya mau pesan ${p.nama} (${p.harga}, ${p.box} box). Mohon info ketersediaannya.`)} rel="noopener">
+              Pesan {p.nama}
+            </a>
+          </article>
+        ))}
+      </div>
+      <p class="paket-catatan">Butuh jumlah box atau menu di luar paket? Sampaikan saja — hitungan custom kami tuliskan sebelum Anda memutuskan, bukan sesudahnya.</p>
+    </div>
+  </section>
+
+  <section class="bagian" id="menu">
+    <div class="wrap menu-grid">
+      <div>
+        <h2>Isi nasi box-nya</h2>
+        <p class="bagian-lead">Dimasak di hari pengantaran, dikemas saat masih hangat, dan diberi label nama anak Anda. Menu bisa dibuat tidak pedas atau tanpa santan — sampaikan saat pesan.</p>
+        <a class="btn btn-garis" href="/blog/harga-aqiqah-apa-saja-yang-membentuknya/">Kenapa harga aqiqah bisa beda-beda?</a>
+      </div>
+      <ul class="menu-list">
+        {menu.map((m) => (
+          <li>
+            <span class="menu-nama">{m.nama}</span>
+            <span class="menu-ket">{m.ket}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bagian bagian-garis" id="cara-pesan">
+    <div class="wrap">
+      <h2>Cara pesannya, empat langkah</h2>
+      <ol class="langkah-list">
+        {langkah.map((l, i) => (
+          <li>
+            <span class="langkah-no" aria-hidden="true">{i + 1}</span>
+            <div>
+              <h3>{l.judul}</h3>
+              <p>{l.ket}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="bagian" id="faq">
+    <div class="wrap faq-grid">
+      <div>
+        <h2>Pertanyaan yang sering ditanyakan orang tua</h2>
+        <p class="bagian-lead">Belum terjawab di sini? <a href="/kontak/">Hubungi kami</a> — bertanya dulu tidak wajib pesan.</p>
+      </div>
+      <div class="faq-list">
+        {faq.map((f) => (
+          <details>
+            <summary>{f.tanya}</summary>
+            <p>{f.jawab}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian bagian-sage" id="panduan">
+    <div class="wrap">
+      <h2>Panduan sebelum memutuskan</h2>
+      <p class="bagian-lead">Tiga tulisan singkat supaya Anda bisa menilai penyedia aqiqah mana pun, termasuk kami.</p>
+      <div class="artikel-grid">
+        {artikel.map((a) => (
+          <article class="artikel">
+            <p class="artikel-kat">{a.data.kategori}</p>
+            <h3><a href={`/blog/${a.id}/`}>{a.data.judul}</a></h3>
+            <p>{a.data.ringkasan}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="wrap cta-in">
+      <div>
+        <h2>Sudah ada tanggal acaranya?</h2>
+        <p>Ceritakan tanggal dan perkiraan jumlah tamu lewat WhatsApp. Kami balas dengan rekomendasi paket dan hitungan lengkapnya.</p>
+      </div>
+      <a class="btn btn-utama btn-besar" href={waLink(`Halo ${site.nama}, acara aqiqah anak saya tanggal ... , tamu sekitar ... orang. Mohon rekomendasi paketnya.`)} rel="noopener">Chat WhatsApp sekarang</a>
+    </div>
+  </section>
+
+  <style>
+    .hero{padding:64px 0 72px;background:linear-gradient(180deg,#eef2e2 0%,var(--paper) 100%)}
+    .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:52px;align-items:center}
+    .hero-kota{color:var(--aksen);font-weight:700;margin-bottom:14px}
+    .hero h1{font-size:clamp(2rem,4.6vw,3.15rem);max-width:15ch}
+    .hero-lead{font-size:1.13rem;color:var(--muted);margin:20px 0 28px;max-width:56ch}
+    .hero-lead strong{color:var(--aksen)}
+    .hero-aksi{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:26px}
+    .hero-cek{list-style:none;margin:0;padding:0;display:grid;gap:8px;color:var(--muted)}
+    .hero-cek li{padding-left:28px;position:relative}
+    .hero-cek li::before{content:"";position:absolute;left:2px;top:.52em;width:14px;height:8px;
+      border-left:3px solid var(--green);border-bottom:3px solid var(--green);transform:rotate(-48deg)}
+    .label-box{background:var(--surface);border:1.5px solid var(--line);border-radius:6px;
+      padding:26px 28px 22px;transform:rotate(1.6deg);box-shadow:0 18px 38px rgba(23,69,47,.14);
+      background-image:radial-gradient(circle at 0 50%,var(--paper) 7px,transparent 7.5px),
+        radial-gradient(circle at 100% 50%,var(--paper) 7px,transparent 7.5px)}
+    .label-atas{display:flex;justify-content:space-between;align-items:center;gap:12px;
+      border-bottom:1.5px dashed var(--line);padding-bottom:14px;font-weight:700;color:var(--green)}
+    .label-stempel{border:2px solid var(--aksen);color:var(--aksen);border-radius:6px;
+      padding:2px 9px;font-size:.8rem;transform:rotate(-3deg);white-space:nowrap}
+    .label-untuk{margin-top:18px;color:var(--muted);font-size:.95rem}
+    .label-nama{font-size:1.9rem;font-weight:700;line-height:1.2;color:var(--ink)}
+    .label-isi{color:var(--muted);margin:10px 0 18px}
+    .label-bawah{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      border-top:1.5px dashed var(--line);padding-top:14px;font-weight:650}
+    .label-harga{color:var(--aksen)}
+    .label-ket{margin-top:12px;font-size:.9rem;color:var(--muted)}
+    .bagian{padding:72px 0}
+    .bagian-sage{background:var(--sage)}
+    .bagian-garis{border-top:1px solid var(--line)}
+    .bagian h2,.cta h2{font-size:clamp(1.55rem,3vw,2.15rem);max-width:26ch}
+    .bagian-lead{color:var(--muted);margin:14px 0 36px;max-width:64ch}
+    .unggul-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 44px}
+    .unggul{display:flex;gap:14px}
+    .unggul svg{flex:none;margin-top:5px}
+    .unggul h3{font-size:1.12rem;margin-bottom:5px}
+    .unggul p{color:var(--muted)}
+    .paket-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
+    .paket{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
+      padding:28px 26px;display:flex;flex-direction:column;position:relative}
+    .paket-unggulan{background:var(--green);border-color:var(--green);color:#eef4ea}
+    .paket-tag{position:absolute;top:-14px;left:22px;background:var(--aksen);color:#fff;
+      font-size:.82rem;font-weight:700;padding:4px 12px;border-radius:999px}
+    .paket h3{font-size:1.3rem}
+    .paket-ringkas{color:var(--muted);margin:6px 0 16px}
+    .paket-unggulan .paket-ringkas{color:#c9dcc9}
+    .paket-harga{font-size:1.85rem;font-weight:750;color:var(--aksen);line-height:1.15}
+    .paket-unggulan .paket-harga{color:#f3c98a}
+    .paket-harga span{font-size:.92rem;font-weight:600;color:var(--muted)}
+    .paket-unggulan .paket-harga span{color:#c9dcc9}
+    .paket ul{list-style:none;margin:20px 0 26px;padding:0;display:grid;gap:9px;flex:1}
+    .paket li{padding-left:24px;position:relative}
+    .paket li::before{content:"";position:absolute;left:1px;top:.5em;width:11px;height:6px;
+      border-left:2.5px solid var(--green);border-bottom:2.5px solid var(--green);transform:rotate(-48deg)}
+    .paket-unggulan li::before{border-color:#f3c98a}
+    .paket .btn{justify-content:center}
+    .paket-catatan{margin-top:26px;color:var(--muted)}
+    .menu-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:52px;align-items:start}
+    .menu-list{list-style:none;margin:0;padding:0}
+    .menu-list li{display:grid;grid-template-columns:210px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
+    .menu-list li:first-child{padding-top:4px}
+    .menu-nama{font-weight:700}
+    .menu-ket{color:var(--muted)}
+    .langkah-list{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:30px 48px}
+    .langkah-list li{display:flex;gap:16px}
+    .langkah-no{flex:none;width:38px;height:38px;border-radius:50%;background:var(--green);color:#fff;
+      display:grid;place-items:center;font-weight:750}
+    .langkah-list h3{font-size:1.12rem;margin:6px 0 5px}
+    .langkah-list p{color:var(--muted)}
+    .faq-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:52px;align-items:start}
+    .faq-list details{border-bottom:1px solid var(--line);padding:6px 0}
+    .faq-list summary{cursor:pointer;font-weight:650;padding:12px 28px 12px 0;position:relative;list-style:none}
+    .faq-list summary::-webkit-details-marker{display:none}
+    .faq-list summary::after{content:"+";position:absolute;right:4px;top:8px;font-size:1.35rem;color:var(--aksen);font-weight:700}
+    .faq-list details[open] summary::after{content:"–"}
+    .faq-list details p{color:var(--muted);padding:0 0 16px;max-width:62ch}
+    .artikel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+    .artikel{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:24px}
+    .artikel-kat{color:var(--aksen);font-weight:700;font-size:.88rem;margin-bottom:8px}
+    .artikel h3{font-size:1.15rem;margin-bottom:8px}
+    .artikel h3 a{color:var(--ink);text-decoration:none}
+    .artikel h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+    .artikel p:last-child{color:var(--muted)}
+    .cta{background:var(--green);color:#eef4ea;padding:64px 0}
+    .cta-in{display:flex;align-items:center;justify-content:space-between;gap:36px;flex-wrap:wrap}
+    .cta p{color:#c9dcc9;margin-top:12px;max-width:52ch}
+    .btn-besar{padding:16px 28px;font-size:1.05rem}
+    @media (max-width:960px){
+      .hero-grid,.menu-grid,.faq-grid{grid-template-columns:1fr;gap:40px}
+      .paket-grid,.artikel-grid{grid-template-columns:1fr;max-width:520px}
+      .label-box{max-width:480px}
+    }
+    @media (max-width:640px){
+      .hero{padding:42px 0 52px}
+      .bagian{padding:52px 0}
+      .unggul-grid,.langkah-list{grid-template-columns:1fr}
+      .menu-list li{grid-template-columns:1fr;gap:3px}
+      .hero-aksi .btn{flex:1;justify-content:center;text-align:center}
+      .cta-in .btn{width:100%;justify-content:center}
+    }
+  </style>
+</Layout>
